@@ -22,6 +22,9 @@
                 <a class="layui-btn" href="{:url('reviewed')}">已查看</a>
             </div>
             {/if}
+            <div class="layui-inline">
+                <a class="layui-btn layui-btn-normal" href="{:url('export', ['sale_day' => $sale_day])}">导出</a>
+            </div>
         </form>
 
         <div class="layui-form pie-chart" style="display: flex">
