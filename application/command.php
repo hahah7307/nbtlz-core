@@ -16,4 +16,5 @@ return [
     'app\Manage\command\LeInventoryBatch', //
     'app\Manage\command\LcInventoryBatch', // 自动抓取良仓当日批次库存 * * * * *
     'app\Manage\command\WydInventoryBatch', //
+    'app\Manage\command\EdaInventoryBatch', //
 ];
