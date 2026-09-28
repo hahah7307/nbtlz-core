@@ -187,7 +187,7 @@ FROM
 	SUM( goodsNum ) AS value
 FROM
 	nbtlz_le_inventory_batch a
-	LEFT JOIN nbtlz_ecang_product b ON SUBSTRING( a.lecangsCode, 7 ) = b.productSku 
+	LEFT JOIN nbtlz_ecang_product b ON a.sku = b.productSku 
 WHERE
 	created_date = ' . $sale_day_num . '  
 	AND b.saleStatus != 18
@@ -577,7 +577,7 @@ FROM
 	(
 		(
 		SELECT
-			SUBSTRING( a.lecangsCode, 7 ) sku,
+			a.sku sku,
 			SUM( a.goodsNum ) num,
 			inventoryAge age,
 			warehouseCode warehouse,
@@ -586,7 +586,7 @@ FROM
 			a.created_date 
 		FROM
 			nbtlz_le_inventory_batch a
-			LEFT JOIN nbtlz_ecang_product b ON SUBSTRING( a.lecangsCode, 7 ) = b.productSku
+			LEFT JOIN nbtlz_ecang_product b ON a.sku = b.productSku
 			LEFT JOIN nbtlz_ecang_user c ON b.personSellerId = c.user_id
 		WHERE
 			a.inventoryAge >= ' . $numStart . ' 
