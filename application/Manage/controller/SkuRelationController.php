@@ -106,7 +106,8 @@ class SkuRelationController extends BaseController
                     'seller_sku'        =>  trim($post['seller_sku']),
                     'seller_id'         =>  $user['id'],
                     'status'            =>  0,
-                    'delivery_type'     =>  $post['delivery_type']
+                    'delivery_type'     =>  $post['delivery_type'],
+                    'real'              =>  $post['real']
                 ];
 
                 // 新增映射关系销售SKU
@@ -362,7 +363,7 @@ class SkuRelationController extends BaseController
         $list = $skuRelationModel->alias('a')
             ->distinct(true)
             ->join('nbtlz_sku_relation_item b', 'a.ss_code = b.ss_code', 'LEFT')
-            ->field('b.ss_code, b.wsg_code, a.platform, a.user_account, a.warehouse_name, a.seller_sku, b.created_time, b.updated_time, a.seller_id, b.status, a.delivery_type')
+            ->field('b.ss_code, b.wsg_code, a.platform, a.user_account, a.warehouse_name, a.seller_sku, b.created_time, b.updated_time, a.seller_id, b.status, a.delivery_type, a.real')
             ->where($where)
             ->order('updated_time asc')
             ->paginate(Config::get('PAGE_NUM'), false, ['keyword' => $keyword]);

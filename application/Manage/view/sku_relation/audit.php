@@ -38,6 +38,7 @@
                     <col>
                     <col>
                     <col>
+                    <col>
                     <col width="80">
                     <col width="100">
                     {if condition="$user.super or $user.manage"}
@@ -58,6 +59,7 @@
                     <th>所属仓库</th>
                     <th>销售SKU</th>
                     <th>仓库SKU</th>
+                    <th>内部使用</th>
                     <th>发货类型</th>
                     <th>创建时间</th>
                     <th>最近更新时间</th>
@@ -85,7 +87,8 @@
                     <td>{$v.warehouse_name}</td>
                     <td>{$v.seller_sku}</td>
                     <td>{:SkuRelationModel::getWarehouseSkuLabelBySSCode($v['ss_code'], $v['wsg_code'])}</td>
-                    <td class="tr">{$v.delivery_type}</td>
+                    <td class="tc">{if condition="$v.real eq 1"}否{else/}是{/if}</td>
+                    <td class="tc">{$v.delivery_type}</td>
                     <td class="tr">{$v.created_time}</td>
                     <td class="tr">{$v.updated_time}</td>
                     <td>{$v.admin_user.nickname}</td>
