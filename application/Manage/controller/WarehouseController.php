@@ -316,6 +316,7 @@ ORDER BY
         $reviewData = [
             'user_id'       =>  Session::get(Config::get('USER_LOGIN_FLAG')),
             'review_url'    =>  $this->request->url(),
+            'review_type'   =>  "INDEX",
             'created_date'  =>  date('Ymd'),
             'created_time'  =>  date('Y-m-d H:i:s')
         ];
@@ -675,6 +676,16 @@ ORDER BY
 	num DESC;
         ');
         $this->assign('list', $list);
+
+        $reviewData = [
+            'user_id'       =>  Session::get(Config::get('USER_LOGIN_FLAG')),
+            'review_url'    =>  $this->request->url(),
+            'review_type'   =>  "DETAIL",
+            'created_date'  =>  date('Ymd'),
+            'created_time'  =>  date('Y-m-d H:i:s')
+        ];
+        $reviewModel = new WarehouseInventoryReviewModel();
+        $reviewModel->insert($reviewData);
 
         return view();
     }
