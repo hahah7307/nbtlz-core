@@ -34,7 +34,7 @@ class SkuRelationController extends BaseController
         if ($keyword) {
             $skuList = array_filter(explode(" ", $keyword));
             if (count($skuList)) {
-                $where['seller_sku'] = ['in', $skuList];
+                $where['seller_sku|ss_code'] = ['in', $skuList];
             } else {
                 $where['seller_sku|ss_code|wsg_code|warehouse_name'] = ['like', '%' . $keyword . '%'];
             }
@@ -323,9 +323,6 @@ class SkuRelationController extends BaseController
 
             $skuRelationModel = new SkuRelationModel();
             $skuRelation = $skuRelationModel->find($id);
-            if ($skuRelation['status'] != 1) {
-                $this->error('只有使用中的销售产品可编辑，请新建', \session('back_url'));
-            }
             $this->assign('info', $skuRelation);
             $skuRelationItemModel = new SkuRelationItemModel();
             $items = $skuRelationItemModel->where(['wsg_code' => $skuRelation['wsg_code'], 'ss_code' => $skuRelation['ss_code']])->select();
@@ -802,6 +799,102 @@ class SkuRelationController extends BaseController
                             }
                         } else {
                             throw new Exception("审核失败，请重试");
+                        }
+                    } else {
+                        throw new Exception("审核失败，请重试");
+                    }
+                } else {
+                    throw new Exception("异常操作");
+                }
+            } catch (Exception $e) {
+                Db::rollback();
+                echo json_encode(['code' => 0, 'msg' => $e->getMessage()]);
+                exit;
+            }
+        } else {
+            echo json_encode(['code' => 0, 'msg' => '异常操作']);
+            exit;
+        }
+    }
+
+    /**
+     * @throws ModelNotFoundException
+     * @throws DbException
+     * @throws DataNotFoundException
+     */
+    public function return()
+    {
+        if ($this->request->isPost()) {
+            $post = $this->request->post();
+            $userModel = new AccountModel();
+            $user = $userModel->where(['id'=>Session::get(Config::get('USER_LOGIN_FLAG')), 'status' => AccountModel::STATUS_ACTIVE])->find();
+
+            Db::startTrans();
+            try {
+                $ssCode = $post['ss_code'];
+
+                $skuRelationLogValidate = new SkuRelationLogValidate();
+                $skuRelationModel = new SkuRelationModel();
+                $skuRelationItemModel = new SkuRelationItemModel();
+                $skuRelationLogModel = new SkuRelationLogModel();
+                $skuRelation = $skuRelationModel->where(['ss_code' => $ssCode])->find();
+                $skuRelationItem = $skuRelationItemModel->where(['ss_code' => $ssCode, 'wsg_code' => $post['wsg_code']])->find();
+                if ($skuRelationItem['status'] == 0) {
+                    // 新建待审核
+                    if ($skuRelationModel->allowField(true)->update(['id' => $skuRelation['id'], 'status' => 5])) {
+                        if ($skuRelationItemModel->allowField(true)->where(['ss_code' => $ssCode, 'wsg_code' => $post['wsg_code']])->update(['status' => 5, 'updated_time' => date('Y-m-d H:i:s')])) {
+
+                            // 审核记录
+                            $logData = [
+                                'seller_sku'    =>  $skuRelation['seller_sku'],
+                                'ss_code'       =>  $ssCode,
+                                'wsg_code'      =>  $skuRelation['wsg_code'],
+                                'action'        =>  '手动退回',
+                                'status'        =>  5,
+                                'action_user'   =>  $user['nickname'],
+                                'action_ip'     =>  get_real_ip()
+                            ];
+                            if ($skuRelationLogValidate->scene('add')->check($logData)) {
+                                if ($skuRelationLogModel->allowField(true)->save($logData)) {
+                                    Db::commit();
+                                    echo json_encode(['code' => 1, 'msg' => '操作成功']);
+                                    exit;
+                                } else {
+                                    throw new Exception("审核失败，请重试");
+                                }
+                            } else {
+                                throw new Exception($skuRelationLogValidate->getError());
+                            }
+                        } else {
+                            throw new Exception("审核失败，请重试");
+                        }
+                    } else {
+                        throw new Exception("审核失败，请重试");
+                    }
+                } elseif ($skuRelationItem['status'] == 2) {
+                    // 编辑待审核
+                    if ($skuRelationItemModel->allowField(true)->where(['ss_code' => $ssCode, 'wsg_code' => $post['wsg_code']])->update(['status' => 5, 'updated_time' => date('Y-m-d H:i:s')])) {
+
+                        // 审核记录
+                        $logData = [
+                            'seller_sku'    =>  $skuRelation['seller_sku'],
+                            'ss_code'       =>  $ssCode,
+                            'wsg_code'      =>  $skuRelation['wsg_code'],
+                            'action'        =>  '手动退回',
+                            'status'        =>  5,
+                            'action_user'   =>  $user['nickname'],
+                            'action_ip'     =>  get_real_ip()
+                        ];
+                        if ($skuRelationLogValidate->scene('add')->check($logData)) {
+                            if ($skuRelationLogModel->allowField(true)->save($logData)) {
+                                Db::commit();
+                                echo json_encode(['code' => 1, 'msg' => '操作成功']);
+                                exit;
+                            } else {
+                                throw new Exception("审核失败，请重试");
+                            }
+                        } else {
+                            throw new Exception($skuRelationLogValidate->getError());
                         }
                     } else {
                         throw new Exception("审核失败，请重试");

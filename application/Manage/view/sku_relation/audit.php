@@ -41,9 +41,7 @@
                     <col>
                     <col width="80">
                     <col width="100">
-                    {if condition="$user.super or $user.manage"}
-                    <col width="120">
-                    {/if}
+                    <col width="180">
                 </colgroup>
                 <thead>
                 <tr>
@@ -65,9 +63,7 @@
                     <th>最近更新时间</th>
                     <th>运营人员</th>
                     <th class="tc">状态</th>
-                    {if condition="$user.super or $user.manage"}
                     <th class="tc">操作</th>
-                    {/if}
                 </tr>
                 </thead>
                 <tbody>
@@ -107,12 +103,13 @@
                         <p class="orange">已驳回</p>
                         {/if}
                     </td>
-                    {if condition="$user.super or $user.manage"}
                     <td class="tc">
+                        {if condition="$user.super or $user.manage"}
                         <button class="layui-btn layui-btn-normal layui-btn-sm" data-ss_code="{$v.ss_code}" data-wsg_code="{$v.wsg_code}" lay-submit lay-filter="APPROVED">通过</button>
                         <button class="layui-btn layui-btn-danger layui-btn-sm" data-ss_code="{$v.ss_code}" data-wsg_code="{$v.wsg_code}" lay-submit lay-filter="REJECT">驳回</button>
+                        {/if}
+                        <button class="layui-btn layui-btn-danger layui-btn-sm" data-ss_code="{$v.ss_code}" data-wsg_code="{$v.wsg_code}" lay-submit lay-filter="RETURN">退回</button>
                     </td>
-                    {/if}
                 </tr>
                 {/foreach}
                 </tbody>
@@ -236,6 +233,37 @@
                 $('button').attr('disabled',true);
                 button.text('请稍候...');
                 axios.post("{:url('reject')}", {ss_code: ss_code, wsg_code: wsg_code})
+                    .then(function (response) {
+                        let res = response.data;
+                        if (res.code === 1) {
+                            layer.alert(res.msg,{icon:1,closeBtn:0,title:false,btnAlign:'c',},function(){
+                                location.reload();
+                            });
+                        } else {
+                            layer.alert(res.msg,{icon:2,closeBtn:0,title:false,btnAlign:'c'},function(){
+                                layer.closeAll();
+                                $('button').attr('disabled',false);
+                                button.text(text);
+                            });
+                        }
+                    })
+                    .catch(function (error) {
+                        console.log(error);
+                    });
+                return false;
+            });
+        });
+
+        //
+        form.on('submit(RETURN)', function(data){
+            let text = $(this).text(),
+                button = $(this),
+                ss_code = $(this).data('ss_code'),
+                wsg_code = $(this).data('wsg_code');
+            layer.confirm('确定退回吗？',{icon:3,closeBtn:0,title:false,btnAlign:'c'},function(){
+                $('button').attr('disabled',true);
+                button.text('请稍候...');
+                axios.post("{:url('return')}", {ss_code: ss_code, wsg_code: wsg_code})
                     .then(function (response) {
                         let res = response.data;
                         if (res.code === 1) {
