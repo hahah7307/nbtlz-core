@@ -2,9 +2,11 @@
 
 namespace app\Manage\model;
 
+use think\db\exception\BindParamException;
 use think\db\exception\DataNotFoundException;
 use think\db\exception\ModelNotFoundException;
 use think\exception\DbException;
+use think\exception\PDOException;
 use think\Model;
 
 class SkuRelationModel extends Model
@@ -52,5 +54,29 @@ class SkuRelationModel extends Model
         }
 
         return implode(', ', $list);
+    }
+
+    /**
+     * @throws PDOException
+     * @throws BindParamException
+     */
+    static public function userWarehouseSku($user_id): array
+    {
+        $userModel = new AccountModel();
+        $user = $userModel->find($user_id);
+
+        $warehouseSkuList = self::query('
+    SELECT DISTINCT
+	b.warehouse_sku
+FROM
+	nbtlz_sku_relation a
+	LEFT JOIN nbtlz_sku_relation_item b ON a.ss_code = b.ss_code AND a.wsg_code = b.wsg_code
+	LEFT JOIN nbtlz_admin_user c ON a.seller_id = c.id
+WHERE
+	a.`status` = 1
+	AND a.seller_id = ' . $user_id . ';
+        ');
+
+        return array_column($warehouseSkuList, 'warehouse_sku');
     }
 }

@@ -7,6 +7,7 @@ use app\Manage\model\ProductModel;
 use app\Manage\model\ReplenishPlanDetailModel;
 use app\Manage\model\ReplenishPlanModel;
 use app\Manage\model\ReplenishPlanUserModel;
+use app\Manage\model\SkuRelationModel;
 use app\Manage\model\UserAccountModel;
 use DateTime;
 use think\Db;
@@ -39,6 +40,9 @@ class ReplenishController extends BaseController
             $where['plan_title'] = ['like', '%' . $keyword . '%'];
         }
 
+        if (Session::get(Config::get('USER_LOGIN_FLAG')) != 1) {
+            $where['warehouse_sku'] = ['in', SkuRelationModel::userWarehouseSku(Session::get(Config::get('USER_LOGIN_FLAG')))];
+        }
         $list = new ReplenishPlanModel();
         $list = $list->with(['admin_user'])->where($where)->paginate(Config::get('PAGE_NUM'));
         $this->assign('list', $list);
