@@ -64,7 +64,6 @@ class ReplenishController extends BaseController
                 exit;
             }
 
-
             if (empty($post['end_date'])) {
                 echo json_encode(['code' => 0, 'msg' => '仓库SKU不能为空']);
                 exit;
@@ -76,6 +75,13 @@ class ReplenishController extends BaseController
                 echo json_encode(['code' => 0, 'msg' => '仓库SKU不存在']);
                 exit;
             }
+
+            if (Session::get(Config::get('USER_LOGIN_FLAG')) != 1
+                && !in_array($post['warehouse_sku'], SkuRelationModel::userWarehouseSku(Session::get(Config::get('USER_LOGIN_FLAG'))))) {
+                echo json_encode(['code' => 0, 'msg' => '没有对应的SKU权限']);
+                exit;
+            }
+
             $post['plan_title'] = $post['warehouse_sku'] . ' ' . $product['productTitle'] . ' 补货至' . $post['end_date'];
             $post['end_date']= date('Ym', strtotime($post['end_date']));
             $post['create_time'] = date('Y-m-d H:i:s', time());
