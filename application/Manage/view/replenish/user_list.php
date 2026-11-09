@@ -70,6 +70,7 @@
                 {/if}
                 {if condition="in_array('Replenish', $role) or in_array('Super', $role)"}
                 <a href="{:url('user_add_addition', ['id' => $id])}" class="layui-btn">补充</a>
+                <button data-id="{$id}" class="layui-btn layui-btn-normal ml0" lay-submit lay-filter="Save">保存</button>
                 <button data-id="{$id}" class="layui-btn layui-btn-normal ml0" lay-submit lay-filter="Balance">合并</button>
                 {/if}
             </div>
@@ -94,10 +95,10 @@
                 <tbody>
                 <tr>
                     <td class="tc">
-                        <input type="text" class="layui-input unproduced" name="unproduced">
+                        <input type="text" class="layui-input unproduced" name="unproduced" value="{$plan.unproduced|ceil}">
                     </td>
                     <td class="tc">
-                        <input type="text" class="layui-input pendingship" name="pendingship">
+                        <input type="text" class="layui-input pendingship" name="pendingship" value="{$plan.pendingship|ceil}">
                     </td>
                     <td class="tc on-way">
                         {:$leOnWay + $wydOnWay + $lcOnWay}
@@ -196,6 +197,9 @@
             resetAllStore();
         });
 
+        // 页面加载后主动触发 input 事件
+        $('.unproduced, .pendingship').trigger('input');
+
         function resetAllStore(){
             onWay = Number($('.on-way').html());
             store = Number($('.store').html());
@@ -224,6 +228,37 @@
                         });
                     }
                 }
+            });
+        });
+
+        // 保存
+        form.on('submit(Save)', function(data){
+            const text = $(this).text(),
+                button = $(this),
+                id = $(this).data('id');
+            const field = data.field;
+            field.id = id;
+            field.onWay = onWay;
+            field.store = store;
+            layer.confirm('确定保存吗？',{icon:3,closeBtn:0,title:false,btnAlign:'c'},function(){
+                $('button').attr('disabled',true);
+                button.text('请稍候...');
+                $.ajax({
+                    type:'POST',url:"{:url('save')}",data:field,dataType:'json',
+                    success:function(data){
+                        if(data.code === 1){
+                            layer.alert(data.msg,{icon:1,closeBtn:0,title:false,btnAlign:'c'},function(){
+                                location.href = "{:url('user_list', ['id' => $id])}";
+                            });
+                        }else{
+                            layer.alert(data.msg,{icon:2,closeBtn:0,title:false,btnAlign:'c'},function(){
+                                layer.closeAll();
+                                $('button').attr('disabled',false);
+                                button.text(text);
+                            });
+                        }
+                    }
+                });
             });
         });
 

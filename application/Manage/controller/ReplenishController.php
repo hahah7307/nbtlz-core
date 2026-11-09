@@ -353,6 +353,60 @@ class ReplenishController extends BaseController
      * @throws DataNotFoundException
      * @throws \Exception
      */
+    public function save()
+    {
+        if ($this->request->isPost()) {
+            $post = $this->request->post();
+            if ($post['unproduced'] == '') {
+                echo json_encode(['code' => 0, 'msg' => '请填写工厂下单未包数']);
+                exit;
+            }
+            if ($post['pendingship'] == '') {
+                echo json_encode(['code' => 0, 'msg' => '请填写工厂待出数']);
+                exit;
+            }
+
+            $model = new ReplenishPlanModel();
+            $user = $model->find($post['id']);
+            if ($user['status'] == 1) {
+                echo json_encode(['code' => 0, 'msg' => '异常操作']);
+                exit();
+            }
+
+            $planModel = new ReplenishPlanModel();
+            $plan = $planModel->where(['id' => $post['id']])->find();
+
+            Db::startTrans();
+            try {
+                $planUpdate = [
+                    'unproduced'    =>  $post['unproduced'],
+                    'pendingship'   =>  $post['pendingship']
+                ];
+                if ($planModel->update($planUpdate, ['id' => $plan['id']])) {
+                    Db::commit();
+
+                    echo json_encode(['code' => 1, 'msg' => '保存成功']);
+                    exit;
+                } else {
+                    throw new Exception('操作失败！');
+                }
+            } catch (Exception $e) {
+                Db::rollback();
+                echo json_encode(['code' => 0, 'msg' => $e->getMessage()]);
+                exit;
+            }
+        } else {
+            echo json_encode(['code' => 0, 'msg' => '异常操作']);
+            exit;
+        }
+    }
+
+    /**
+     * @throws ModelNotFoundException
+     * @throws DbException
+     * @throws DataNotFoundException
+     * @throws \Exception
+     */
     public function balance()
     {
         if ($this->request->isPost()) {
