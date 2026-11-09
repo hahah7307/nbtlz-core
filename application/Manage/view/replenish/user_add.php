@@ -8,7 +8,7 @@
 </style>
 <div class="layui-body">
 <div class="right">
-    <a href="{:session('manage.back_url')}" class="layui-btn layui-btn-danger layui-btn-sm fr"><i class="layui-icon">&#xe603;</i>返回上一页</a>
+    <button class="back_url layui-btn layui-btn-danger layui-btn-sm fr"><i class="layui-icon">&#xe603;</i>返回上一页</button>
     <div class="title">添加日销预估</div>
     <div class="layui-form">
         <div class="layui-form-item">
@@ -64,6 +64,10 @@ layui.use(['form', 'jquery', 'laydate'], function() {
     laydate.render({
         elem: '#end_date',
         type: 'date'
+    });
+
+    $(".back_url").click(function () {
+        window.history.back();
     });
 
     // 监听提交

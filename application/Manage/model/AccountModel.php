@@ -100,14 +100,14 @@ class AccountModel extends Model
     {
         $model = new AccountModel();
         $user = $model->with('userRole.role')->where(['id'=>Session::get(Config::get('USER_LOGIN_FLAG')), 'status' => AccountModel::STATUS_ACTIVE])->find();
-        if (!empty($user['user_role'])) {
+        if ($user['super'] == 1) {
+            return ['Super'];
+        } elseif (!empty($user['user_role'])) {
             $role = [];
             foreach ($user['user_role'] as $item) {
                 $role[] = $item['role']['code'];
             }
             return $role;
-        } elseif ($user['super'] == 1) {
-            return ['Super'];
         } else {
             return ['User'];
         }

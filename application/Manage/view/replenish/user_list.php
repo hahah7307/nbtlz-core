@@ -60,7 +60,7 @@
 <!-- 主体内容 -->
 <div class="layui-body" id="LAY_app_body">
     <div class="right">
-        <a href="{:session('back_url', '', 'manage')}" class="layui-btn layui-btn-danger layui-btn-sm fr"><i class="layui-icon">&#xe603;</i>返回上一页</a>
+        <button class="back_url layui-btn layui-btn-danger layui-btn-sm fr"><i class="layui-icon">&#xe603;</i>返回上一页</button>
         <div class="title">列表(<span class="red">*只能启用一个，启用时其他项会默认禁用</span>)</div>
 
         <div class="layui-form">
@@ -68,12 +68,12 @@
                 {if condition="!in_array('Replenish', $role)"}
                 <a href="{:url('user_add', ['id' => $id])}" class="layui-btn">添加</a>
                 {/if}
-                {if condition="in_array('Replenish', $role)"}
+                {if condition="in_array('Replenish', $role) or in_array('Super', $role)"}
                 <a href="{:url('user_add_addition', ['id' => $id])}" class="layui-btn">补充</a>
                 <button data-id="{$id}" class="layui-btn layui-btn-normal ml0" lay-submit lay-filter="Balance">合并</button>
                 {/if}
             </div>
-            {if condition="in_array('Replenish', $role)"}
+            {if condition="in_array('Replenish', $role) or in_array('Super', $role)"}
             <table class="layui-table w720" lay-size="sm">
                 <colgroup>
                     <col>
@@ -119,7 +119,7 @@
                     <col>
                     <col width="180">
                     <col width="100">
-                    {if condition="in_array('Replenish', $role)"}
+                    {if condition="in_array('Replenish', $role) or in_array('Super', $role)"}
                     <col width="80">
                     {/if}
                 </colgroup>
@@ -131,7 +131,7 @@
                     <th class="tc">是否启用</th>
                     <th class="tc">添加时间</th>
                     <th class="tc">运营</th>
-                    {if condition="in_array('Replenish', $role)"}
+                    {if condition="in_array('Replenish', $role) or in_array('Super', $role)"}
                     <th class="tc">操作</th>
                     {/if}
                 </tr>
@@ -163,7 +163,7 @@
                     </td>
                     <td class="tc">{$v.created_time}</td>
                     <td class="tc">{$v.user.nickname}</td>
-                    {if condition="in_array('Replenish', $role)"}
+                    {if condition="in_array('Replenish', $role) or in_array('Super', $role)"}
                     <td class="tc">
                         <button data-id="{$v.id}" class="layui-btn layui-btn-sm layui-btn-normal ml0" lay-submit lay-filter="Reject">驳回</button>
                     </td>
@@ -203,6 +203,10 @@
         }
 
         resetAllStore();
+
+        $(".back_url").click(function () {
+            window.history.back();
+        });
 
         // 状态
         form.on('switch(formLock)', function(data){
