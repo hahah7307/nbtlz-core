@@ -66,7 +66,7 @@
                     </td>
                     <td class="tc">
                         <a href="{:url('user_list', ['id' => $v.id])}" class="layui-btn layui-btn-sm">列表</a>
-                        {if condition="in_array('Replenish', $role)"}
+                        {if condition="in_array('Replenish', $role) or in_array('Super', $role)""}
                         <a href="{:url('detail', ['id' => $v.id])}" class="layui-btn layui-btn-sm">详情</a>
                         <button data-id="{$v.id}" class="layui-btn layui-btn-sm layui-btn-normal ml0" lay-submit lay-filter="Deprecated">废弃</button>
                         {/if}

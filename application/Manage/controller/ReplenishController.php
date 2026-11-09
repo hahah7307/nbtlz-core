@@ -24,6 +24,7 @@ class ReplenishController extends BaseController
 {
     /**
      * @throws DbException
+     * @throws Exception
      */
     public function index(): \think\response\View
     {
@@ -40,7 +41,7 @@ class ReplenishController extends BaseController
             $where['plan_title'] = ['like', '%' . $keyword . '%'];
         }
 
-        if (Session::get(Config::get('USER_LOGIN_FLAG')) != 1) {
+        if (Session::get(Config::get('USER_LOGIN_FLAG')) != 1 && !in_array('Replenish', AccountModel::account_role())) {
             $where['warehouse_sku'] = ['in', SkuRelationModel::userWarehouseSku(Session::get(Config::get('USER_LOGIN_FLAG')))];
         }
         $list = new ReplenishPlanModel();

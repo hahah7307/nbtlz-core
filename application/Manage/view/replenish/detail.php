@@ -123,8 +123,8 @@
                         </div>
                         {/if}
                     </td>
-                    <td class="tc">{$v.month_sale_sum}</td>
-                    <td class="tc">{$v.settled_inventory}</td>
+                    <td class="tc">{$v.month_sale_sum|ceil}</td>
+                    <td class="tc">{$v.settled_inventory|ceil}</td>
                     {/if}
                 </tr>
                 {/foreach}
@@ -198,7 +198,7 @@
                         </div>
                         {/if}
                     </td>
-                    <td class="tc">{$v.month_sale_sum}</td>
+                    <td class="tc">{$v.month_sale_sum|ceil}</td>
                 </tr>
                 </tbody>
             </table>
