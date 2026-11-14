@@ -50,7 +50,7 @@
                 </li>
                 <li data-name="SkuRelation" class="layui-nav-item">
                     <a layui-href="javascript:;" lay-tips="补货" lay-direction="2">
-                        <i class="layui-icon iconfont icon-xiaoshoue"></i>
+                        <i class="layui-icon iconfont icon-buhuo"></i>
                         <cite>补货</cite>
                     </a>
                     <dl class="layui-nav-child">
@@ -70,7 +70,7 @@
                 </li>
                 <li data-name="SkuRelation" class="layui-nav-item">
                     <a layui-href="javascript:;" lay-tips="其他" lay-direction="2">
-                        <i class="layui-icon iconfont icon-chanpin1"></i>
+                        <i class="layui-icon iconfont icon-qita1"></i>
                         <cite>其他</cite>
                     </a>
                     <dl class="layui-nav-child">
