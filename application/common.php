@@ -251,3 +251,14 @@ function getProductTitleByWarehouseSku($sku)
     $product = $model->where(['productSku' => $sku])->find();
     return $product['productTitle'];
 }
+
+function userId2Name($idList): array
+{
+    $userList = [];
+    $AccountModel = new \app\Manage\model\AccountModel();
+    foreach ($idList as $item) {
+        $userList[] = $AccountModel->where(['id' => $item])->value('nickname');
+    }
+
+    return $userList;
+}

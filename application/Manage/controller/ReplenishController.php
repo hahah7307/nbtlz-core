@@ -107,16 +107,19 @@ class ReplenishController extends BaseController
      */
     public function user_list($id): \think\response\View
     {
-        $where['plan_id'] = $id;
         $role = AccountModel::account_role();
         if (in_array('Replenish', $role)) {
             $where['status'] = 1;
+        } elseif (in_array('Super', $role)) {
+            $where = [];
         } else {
             $where['user_id'] = Session::get(Config::get('USER_LOGIN_FLAG'));
         }
+        $where['plan_id'] = $id;
 
         $plan = ReplenishPlanModel::get($id);
         $this->assign('plan', $plan);
+        $this->assign('user_list', SkuRelationModel::getUserByWarehouseSku($plan['warehouse_sku']));
         if ($plan['status'] == 1) {
             $postParam = ['sale_start' => date('Y-m-d', strtotime($plan['create_time'])), 'sale_end' => date('Y-m-t', strtotime($plan['end_date'] . '01')), 'sku' => $plan['warehouse_sku']];
             $actualList = ApiClient::httpCurl("http://139.224.106.228/Home/Api/getSkuDailySales", "POST", $postParam);

@@ -72,6 +72,7 @@
                 <a href="{:url('user_add_addition', ['id' => $id])}" class="layui-btn">补充</a>
                 <button data-id="{$id}" class="layui-btn layui-btn-normal ml0" lay-submit lay-filter="Save">保存</button>
                 <button data-id="{$id}" class="layui-btn layui-btn-normal ml0" lay-submit lay-filter="Balance">合并</button>
+                <span class="red">本计划需下单的运营：{:implode('，', userId2Name($user_list))}</span>
                 {/if}
             </div>
             {if condition="in_array('Replenish', $role) or in_array('Super', $role)"}
@@ -150,7 +151,8 @@
                                 <div class="key">{$k}</div>
                                 <div class="value">{$item}</div>
                                 {if condition="isset($actual_list[$v[id]][$k])"}
-                                <div class="value-actual {if condition='$actual_list[$v[id]][$k] lt $item'}red{/if}">实际：{:round($actual_list[$v[id]][$k],2)}（{:round(abs(($item-$actual_list[$v[id]][$k])/$item),4)*100}%）</div>
+                                <div class="value-actual {if condition='$actual_list[$v[id]][$k] lt $item'}red{/if}">实际日销：{:round($actual_list[$v[id]][$k],2)}</div>
+                                <div class="value-actual {if condition='$actual_list[$v[id]][$k] lt $item'}red{/if}">完成率：{:round(abs(($actual_list[$v[id]][$k])/$item),4)*100}%</div>
                                 {/if}
                             </div>
                         {/foreach}
