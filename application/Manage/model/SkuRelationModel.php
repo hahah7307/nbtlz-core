@@ -79,4 +79,26 @@ WHERE
 
         return array_column($warehouseSkuList, 'warehouse_sku');
     }
+
+    /**
+     * @throws PDOException
+     * @throws BindParamException
+     */
+    static public function getUserByWarehouseSku($warehouse_sku): array
+    {
+        $userIdList = self::query('
+SELECT DISTINCT
+	c.id 
+FROM
+	nbtlz_sku_relation a
+	LEFT JOIN nbtlz_sku_relation_item b ON a.ss_code = b.ss_code 
+	AND a.wsg_code = b.wsg_code
+	LEFT JOIN nbtlz_admin_user c ON a.seller_id = c.id 
+WHERE
+	a.`status` = 1 
+	AND b.warehouse_sku = "' . $warehouse_sku . '";
+        ');
+
+        return array_column($userIdList, 'id');
+    }
 }

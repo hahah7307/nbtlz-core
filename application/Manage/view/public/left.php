@@ -55,6 +55,7 @@
                     </a>
                     <dl class="layui-nav-child">
                         <dd><a layui-href="{:url('Replenish/index')}">补货列表</a></dd>
+                        <dd><a layui-href="{:url('ReplenishConfirmation/index')}">补货确认</a></dd>
                     </dl>
                 </li>
                 <li data-name="SkuRelation" class="layui-nav-item">
