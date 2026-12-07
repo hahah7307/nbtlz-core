@@ -61,6 +61,8 @@
         <div class="layui-form">
             <table class="layui-table" lay-size="sm">
                 <colgroup>
+                    <col class="w80">
+                    <col class="w80">
                     <col>
                     <col>
                     <col>
@@ -70,11 +72,13 @@
                     <col>
                     <col class="w720">
                     <col class="w720">
-                    <col>
-                    <col>
+                    <col class="w100">
+                    <col class="w100">
                 </colgroup>
                 <thead>
                 <tr>
+                    <th class="tc">销售人员</th>
+                    <th class="tc">平台名称</th>
                     <th class="tc">SKU</th>
                     <th class="tc">中文品名</th>
                     <th class="tc">下单未包数</th>
@@ -92,6 +96,8 @@
                 {foreach name="plan.plan_detail" item="v"}
                 {if condition="$v.type eq 1"}
                 <tr>
+                    <td class="tc"></td>
+                    <td class="tc"></td>
                     <td class="tc">{$plan.warehouse_sku}</td>
                     <td class="tc">{$plan.warehouse_sku|getProductTitleByWarehouseSku}</td>
                     <td class="tc">{$plan.unproduced|intval}</td>
@@ -134,8 +140,8 @@
             {if condition="$v.type eq 0"}
             <table class="layui-table" lay-size="sm">
                 <colgroup>
-                    <col>
-                    <col>
+                    <col class="w80">
+                    <col class="w80">
                     <col>
                     <col>
                     <col>
@@ -145,7 +151,7 @@
                     <col>
                     <col class="w720">
                     <col class="w720">
-                    <col>
+                    <col class="w200">
                 </colgroup>
                 <thead>
                 <tr>

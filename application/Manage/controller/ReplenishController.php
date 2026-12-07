@@ -422,7 +422,7 @@ class ReplenishController extends BaseController
 
             $model = new ReplenishPlanModel();
             $user = $model->find($post['id']);
-            if ($user['status'] == 1) {
+            if ($user['status'] != 0) {
                 echo json_encode(['code' => 0, 'msg' => '异常操作']);
                 exit();
             }

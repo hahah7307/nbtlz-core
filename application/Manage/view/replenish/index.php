@@ -50,7 +50,7 @@
                 {foreach name="list" item="v"}
                 <tr>
                     <td class="tl">{$v.plan_title}</td>
-                    <td class="tc"><a href="{:getImgUrlByWarehouseSku($v['warehouse_sku'])}" target="_blank"><img src="{:getImgUrlByWarehouseSku($v['warehouse_sku'])}" alt=""></a></td>
+                    <td class="tc"><a href="{:getImgUrlByWarehouseSku($v['warehouse_sku'])}" target="_blank"><img src="{:getImgUrlByWarehouseSku($v['warehouse_sku'])}" height="80" alt=""></a></td>
                     <td class="tc">{$v.warehouse_sku}</td>
                     <td class="tc">{:date('Y-m', strtotime($v['end_date'] . '01'))}</td>
                     <td class="tc">{$v.create_time}</td>
