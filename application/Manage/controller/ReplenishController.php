@@ -45,7 +45,7 @@ class ReplenishController extends BaseController
             $where['warehouse_sku'] = ['in', SkuRelationModel::userWarehouseSku(Session::get(Config::get('USER_LOGIN_FLAG')))];
         }
         $list = new ReplenishPlanModel();
-        $list = $list->with(['admin_user'])->where($where)->paginate(Config::get('PAGE_NUM'));
+        $list = $list->with(['admin_user'])->where($where)->order('id desc')->paginate(Config::get('PAGE_NUM'));
         $this->assign('list', $list);
 
         Session::set(Config::get('BACK_URL'), $this->request->url(), 'manage');
@@ -311,7 +311,7 @@ class ReplenishController extends BaseController
                 echo json_encode(['code' => 0, 'msg' => '异常操作']);
                 exit();
             }
-            $model->where(['plan_id' => $user['plan_id'], 'user_id' => $user['user_id']])->setField('status', 0);
+            $model->where(['plan_id' => $user['plan_id'], 'user_id' => $user['user_id'], 'platform' => $user['platform']])->setField('status', 0);
             if ($user['status'] != 1) {
                 $model->where(['id' => $post['id']])->setField('status', 1);
             }

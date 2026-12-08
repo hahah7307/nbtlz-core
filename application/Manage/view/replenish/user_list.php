@@ -61,7 +61,7 @@
 <div class="layui-body" id="LAY_app_body">
     <div class="right">
         <button class="back_url layui-btn layui-btn-danger layui-btn-sm fr"><i class="layui-icon">&#xe603;</i>返回上一页</button>
-        <div class="title">列表(<span class="red">*只能启用一个，启用时其他项会默认禁用</span>)</div>
+        <div class="title">列表(<span class="red">*同平台只能启用一个，启用时其他项会默认禁用</span>)</div>
 
         <div class="layui-form">
             <div>
@@ -224,11 +224,7 @@
             $.ajax({
                 type:'POST',url:"{:url('user_status')}",data:{id:data.value,type:'look'},dataType:'json',
                 success:function(data){
-                    if(data.code == 0){
-                        layer.alert(data.msg,{icon:2,closeBtn:0,title:false,btnAlign:'c'},function(){
-                            location.reload();
-                        });
-                    }
+                    location.reload();
                 }
             });
         });
