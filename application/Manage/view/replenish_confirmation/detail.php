@@ -27,9 +27,13 @@
 <!-- 主体内容 -->
 <div class="layui-body" id="LAY_app_body">
     <div class="right">
-        <a href="{:session('back_url', '', 'manage')}" class="layui-btn layui-btn-danger layui-btn-sm fr"><i class="layui-icon">&#xe603;</i>返回上一页</a>
+        <button class="back_url layui-btn layui-btn-danger layui-btn-sm fr"><i class="layui-icon">&#xe603;</i>返回上一页</button>
         <div class="title">详情</div>
 
+        {if condition="in_array('Replenish', $role) or in_array('Super', $role)""}
+        <button type="button" class="layui-btn  layui-btn-normal" id="excel">导入</button>
+        <a href="/upload/excel/detail_import_test.xlsx"><span>点击下载模板文件</span></a>
+        {/if}
         <div class="layui-form">
             <table class="layui-table" lay-size="sm">
                 <colgroup>
@@ -39,6 +43,7 @@
                     <col>
                     <col>
                     <col>
+                    <col class="w120">
                 </colgroup>
                 <thead>
                 <tr>
@@ -59,9 +64,9 @@
                     <td class="tc">{$item.sku|getProductTitleByWarehouseSku}</td>
                     <td class="tc editable" data-field="{$item.id}">{$item.qty|intval}</td>
                     <td class="tc">{$item.adminUser.nickname}</td>
-                    <td class="tc">{$item.status}</td>
+                    <td class="tc">{if condition="$item.status eq 1"}<span class="green">已确认</span>{else/}<span class="blue">待确认</span>{/if}</td>
                     <td class="tc">
-                        {if condition="in_array('Replenish', $role) or in_array('Super', $role)""}
+                        {if condition="in_array('Operation Specialist', $role) or in_array('Super', $role)""}
                         <button data-id="{$item.id}" class="layui-btn layui-btn-sm layui-btn-normal ml0" lay-submit lay-filter="Confirm">确认</button>
                         {/if}
                         {if condition="in_array('Replenish', $role) or in_array('Super', $role)""}
@@ -76,9 +81,38 @@
     </div>
 </div>
 <script>
-    layui.use(['form', 'jquery'], function(){
+    layui.use(['form', 'jquery', 'upload'], function(){
         let $ = layui.jquery,
-            form = layui.form;
+            form = layui.form,
+            upload = layui.upload;
+
+        $(".back_url").click(function () {
+            window.history.back();
+        });
+
+        // 上传
+        let uploadInst = upload.render({
+            elem: '#excel' //绑定元素
+            ,url: '/Manage/upload/file_upload' //上传接口
+            ,exts: 'xls|xlsx|csv'
+            ,multiple: true
+            ,before: function (obj){
+                layer.load(1);
+            }
+            ,done: function(res){
+                //上传完毕回调
+                if (res.code === 1) {
+                    location.href = "/Manage/ReplenishConfirmation/detail_import/filename/" + res.data + "/id/{$id}";
+                } else {
+                    layer.alert(res.msg,{icon:2,closeBtn:0,title:false,btnAlign:'c'},function(){
+                        layer.closeAll();
+                    });
+                }
+            }
+            ,error: function(){
+                //请求异常回调
+            }
+        });
 
         $(document).on('click', 'td.editable', function () {
             let $td = $(this);
